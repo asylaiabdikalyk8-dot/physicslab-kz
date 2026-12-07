@@ -3825,16 +3825,19 @@ input[type="range"] {
    SIDEBAR OVERLAY (mobile)
    ============================================================ */
 .sidebar-overlay {
-  display: none;
+  display: block;
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.5);
   z-index: 199;
   backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease);
 }
 .sidebar-overlay.visible {
-  display: block;
-  animation: fadeIn var(--duration-base) var(--ease);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @keyframes fadeIn {

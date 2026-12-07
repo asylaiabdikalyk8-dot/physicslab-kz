@@ -58,11 +58,8 @@
     if (label) label.textContent = SCREEN_LABELS[id] || "";
     onScreenEnter(id);
 
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar && window.innerWidth < 768) {
-      sidebar.classList.remove("sidebar-open");
-      const toggleBtn = document.getElementById("sidebar-toggle-btn");
-      if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
+    if (window.innerWidth <= 768) {
+      closeSidebar();
     }
   }
 
@@ -106,13 +103,8 @@
         currentUser = { profile: { displayName: me.displayName }, username: me.displayName };
       }
     }
-    const displayName = (currentUser && currentUser.profile && currentUser.profile.displayName)
-      ? currentUser.profile.displayName
-      : "Пайдаланушы";
-    const sidebarUsername = document.getElementById("sidebar-username");
-    if (sidebarUsername) sidebarUsername.textContent = displayName;
     const avatar = document.getElementById("sidebar-avatar");
-    if (avatar) avatar.textContent = displayName.charAt(0).toUpperCase();
+    if (avatar) avatar.style.display = "none";
   }
 
   async function loadReadTopics() {
@@ -130,13 +122,38 @@
   const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
   const sidebar = document.getElementById("sidebar");
 
+  // Sidebar overlay for mobile
+  var sidebarOverlay = document.createElement("div");
+  sidebarOverlay.className = "sidebar-overlay";
+  sidebarOverlay.setAttribute("aria-hidden", "true");
+  document.body.appendChild(sidebarOverlay);
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("visible");
+    sidebarToggleBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("visible");
+    sidebarToggleBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
   sidebarToggleBtn.addEventListener("click", function () {
-    const open = sidebar.classList.toggle("sidebar-open");
-    sidebarToggleBtn.setAttribute("aria-expanded", String(open));
+    if (sidebar.classList.contains("open")) {
+      closeSidebar();
+    } else {
+      openSidebar();
+    }
   });
   sidebarCloseBtn.addEventListener("click", function () {
-    sidebar.classList.remove("sidebar-open");
-    sidebarToggleBtn.setAttribute("aria-expanded", "false");
+    closeSidebar();
+  });
+  sidebarOverlay.addEventListener("click", function () {
+    closeSidebar();
   });
 
   // ── Nav items ─────────────────────────────────────────────────
